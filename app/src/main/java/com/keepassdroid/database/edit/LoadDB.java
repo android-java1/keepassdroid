@@ -48,8 +48,13 @@ public class LoadDB extends RunnableOnFinish {
     private Database mDb;
     private Context mCtx;
     private boolean mRememberKeyfile;
+    private String mArchivePreviewPath;
 
     public LoadDB(Database db, Context ctx, Uri uri, String pass, Uri key, OnFinish finish) {
+        this(db, ctx, uri, pass, key, finish, null);
+    }
+
+    public LoadDB(Database db, Context ctx, Uri uri, String pass, Uri key, OnFinish finish, String archivePreviewPath) {
         super(finish);
 
         mDb = db;
@@ -57,6 +62,7 @@ public class LoadDB extends RunnableOnFinish {
         mUri = uri;
         mPass = pass;
         mKey = key;
+        mArchivePreviewPath = archivePreviewPath;
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(ctx);
         mRememberKeyfile = prefs.getBoolean(ctx.getString(R.string.keyfile_key), ctx.getResources().getBoolean(R.bool.keyfile_default));
@@ -68,6 +74,10 @@ public class LoadDB extends RunnableOnFinish {
             mDb.LoadData(mCtx, mUri, mPass, mKey, mStatus);
 
             saveFileData(mUri, mKey);
+
+            if (mArchivePreviewPath != null) {
+                mDb.previewDatabaseArchive(mArchivePreviewPath);
+            }
 
         } catch (ArcFourException e) {
             finish(false, mCtx.getString(R.string.error_arc4));

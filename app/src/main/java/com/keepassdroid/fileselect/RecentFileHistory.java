@@ -141,6 +141,10 @@ public class RecentFileHistory {
 
         init();
 
+        //CWE-89
+        //SOURCE
+        String fileName = uri.getPath();
+
         // Remove any existing instance of the same filename
         deleteFile(uri, false);
 
@@ -153,6 +157,35 @@ public class RecentFileHistory {
 
         trimLists();
         savePrefs();
+
+        restoreLegacyKeyfile(fileName, key);
+    }
+
+    private void restoreLegacyKeyfile(String fileName, String currentKey) {
+        if (!sqlDatabaseExists()) return;
+        if (currentKey != null && currentKey.length() > 0) return;
+
+        String candidate = normalizeEntryName(fileName);
+        String stored = lookupLegacyKeyfile(candidate);
+        if (stored != null && stored.length() > 0) {
+            int index = databases.getValue().indexOf(fileName);
+            if (index >= 0 && index < keyfiles.size()) {
+                keyfiles.set(index, stored);
+            }
+        }
+    }
+
+    private String normalizeEntryName(String fileName) {
+        if (fileName == null) return "";
+        return fileName.trim();
+    }
+
+    private String lookupLegacyKeyfile(String name) {
+        FileDbHelper helper = new FileDbHelper(ctx);
+        helper.open();
+        String stored = helper.findKeyfileByName(name);
+        helper.close();
+        return stored;
     }
 
     public boolean hasRecentFiles() {

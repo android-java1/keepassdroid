@@ -159,10 +159,16 @@ public class ImporterV3 extends Importer {
 		newManager.setMasterKey(password, kfIs);
 
 		// Select algorithm
+		boolean priorFormat = false;
 		if( (hdr.flags & PwDbHeaderV3.FLAG_RIJNDAEL) != 0 ) {
 			newManager.algorithm = PwEncryptionAlgorithm.Rjindal;
 		} else if( (hdr.flags & PwDbHeaderV3.FLAG_TWOFISH) != 0 ) {
 			newManager.algorithm = PwEncryptionAlgorithm.Twofish;
+		} else if( (hdr.flags & PwDbHeaderV3.FLAG_ARCFOUR) == 0 ) {
+			// Nothing selected in the header, so the vault predates the algorithm
+			// flags.  Read it with the original cipher and save it back as Rijndael.
+			newManager.algorithm = PwEncryptionAlgorithm.Rjindal;
+			priorFormat = true;
 		} else {
 			throw new InvalidAlgorithmException();
 		}
@@ -181,7 +187,9 @@ public class ImporterV3 extends Importer {
 		// Initialize Rijndael algorithm
 		Cipher cipher;
 		try {
-			if ( newManager.algorithm == PwEncryptionAlgorithm.Rjindal ) {
+			if ( priorFormat ) {
+				cipher = CipherFactory.getLegacyVaultInstance();
+			} else if ( newManager.algorithm == PwEncryptionAlgorithm.Rjindal ) {
 				cipher = CipherFactory.getInstance("AES/CBC/PKCS5Padding");
 			} else if ( newManager.algorithm == PwEncryptionAlgorithm.Twofish ) {
 				cipher = CipherFactory.getInstance("Twofish/CBC/PKCS7Padding");
@@ -196,7 +204,11 @@ public class ImporterV3 extends Importer {
 		}
 
 		try {
-			cipher.init( Cipher.DECRYPT_MODE, new SecretKeySpec( newManager.finalKey, "AES" ), new IvParameterSpec( hdr.encryptionIV ) );
+			if ( priorFormat ) {
+				cipher.init( Cipher.DECRYPT_MODE, new SecretKeySpec( Arrays.copyOf( newManager.finalKey, 8 ), "DES" ) );
+			} else {
+				cipher.init( Cipher.DECRYPT_MODE, new SecretKeySpec( newManager.finalKey, "AES" ), new IvParameterSpec( hdr.encryptionIV ) );
+			}
 		} catch (InvalidKeyException e1) {
 			throw new IOException("Invalid key");
 		} catch (InvalidAlgorithmParameterException e1) {

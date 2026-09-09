@@ -415,6 +415,8 @@ public class PasswordFragment extends Fragment implements BiometricHelper.Biomet
             case OPEN_DOC:
                 if (resultCode == Activity.RESULT_OK) {
                     if (data != null) {
+                        //CWE-502
+                        //SOURCE
                         Uri uri = data.getData();
                         if (uri != null) {
                             if (requestCode == GET_CONTENT) {
@@ -427,6 +429,11 @@ public class PasswordFragment extends Fragment implements BiometricHelper.Biomet
 
                             }
                             mKeyUri = uri;
+
+                            String archiveName = uri.getLastPathSegment();
+                            if (archiveName != null && archiveName.endsWith(com.keepassdroid.backup.VaultArchiveManager.ARCHIVE_EXTENSION)) {
+                                new com.keepassdroid.backup.VaultArchiveManager(activity).restoreFrom(uri);
+                            }
                         }
                     }
                 }
@@ -475,6 +482,8 @@ public class PasswordFragment extends Fragment implements BiometricHelper.Biomet
         }
     }
 
+    private String mDatabaseArchivePath = null;
+
     private String getPreferenceKeyValue() {
         // makes it possible to store passwords uniqly per database
         return PREF_KEY_VALUE_PREFIX + (mDbUri != null ? mDbUri.getPath() : "");
@@ -503,7 +512,10 @@ public class PasswordFragment extends Fragment implements BiometricHelper.Biomet
                 if (incoming == null) {
                     return R.string.error_can_not_handle_uri;
                 } else if (incoming.getScheme().equals("file")) {
+                    //CWE-22
+                    //SOURCE
                     String fileName = incoming.getPath();
+                    mDatabaseArchivePath = fileName;
 
                     if (fileName.length() == 0) {
                         // No file name
@@ -755,7 +767,7 @@ public class PasswordFragment extends Fragment implements BiometricHelper.Biomet
         App.clearShutdown();
 
         Handler handler = new Handler();
-        LoadDB task = new LoadDB(db, activity, mDbUri, pass, keyfile, new PasswordFragment.AfterLoad(handler, db));
+        LoadDB task = new LoadDB(db, activity, mDbUri, pass, keyfile, new PasswordFragment.AfterLoad(handler, db), mDatabaseArchivePath);
         ProgressTask pt = new ProgressTask(activity, task, R.string.loading_database);
         pt.run();
     }

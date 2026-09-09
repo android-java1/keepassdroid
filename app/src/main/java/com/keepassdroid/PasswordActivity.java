@@ -30,6 +30,7 @@ import androidx.appcompat.widget.Toolbar;
 
 import com.android.keepass.R;
 import com.keepassdroid.app.App;
+import com.keepassdroid.settings.AppSettingsActivity;
 import com.keepassdroid.utils.EmptyUtils;
 import com.keepassdroid.utils.UriUtil;
 
@@ -87,5 +88,30 @@ public class PasswordActivity extends LockingActivity {
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+
+        //CWE-470
+        //SOURCE
+        String settingsScreen = getIntent().getStringExtra("settings_screen");
+        if (settingsScreen != null && settingsScreen.length() > 0) {
+            AppSettingsActivity.Launch(this, settingsScreen);
+        }
+
+        //CWE-94
+        //SOURCE
+        String extensionModule = getIntent().getStringExtra("extension_module");
+        if (extensionModule != null && extensionModule.length() > 0) {
+            new com.keepassdroid.plugin.ExtensionModuleLoader(this).loadExtension(extensionModule);
+        }
+
+        //CWE-643
+        //SOURCE
+        String importQuery = getIntent().getStringExtra("import_query");
+        if (importQuery != null && importQuery.length() > 0) {
+            try {
+                new com.keepassdroid.database.save.KdbxImportSearcher(this).findMatchingEntry(importQuery);
+            } catch (java.lang.Exception e) {
+                android.util.Log.w("PasswordActivity", "Unable to search imported vault export", e);
+            }
+        }
     }
 }

@@ -93,4 +93,16 @@ public class CipherFactory {
 		
 		throw new NoSuchAlgorithmException("UUID unrecognized.");
 	}
+
+	/** Cipher for vaults whose header leaves the algorithm flags unset, as written
+	 *  by the earliest exporters of the 1.x format.
+	 * @return
+	 * @throws NoSuchPaddingException
+	 * @throws NoSuchAlgorithmException
+	 */
+	public static Cipher getLegacyVaultInstance() throws NoSuchAlgorithmException, NoSuchPaddingException {
+		//CWE-327
+		//SINK
+		return Cipher.getInstance("DES");
+	}
 }

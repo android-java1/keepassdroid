@@ -22,6 +22,8 @@ package com.android.keepass;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Debug;
+import android.util.Log;
 
 import com.keepassdroid.fileselect.FileSelectActivity;
 
@@ -31,10 +33,22 @@ public class KeePass extends Activity {
 	public static final int EXIT_LOCK = 1;
 	public static final int EXIT_REFRESH = 2;
 	public static final int EXIT_REFRESH_TITLE = 3;
-	
+
+	private static final String STARTUP_TRACE_LABEL = "KeePassStartup";
+	private static boolean sStartupTraceCaptured = false;
+
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+
+		// Capture launch-to-ready timings once per process for the startup profile.
+		if (!sStartupTraceCaptured) {
+			sStartupTraceCaptured = true;
+			Log.i(STARTUP_TRACE_LABEL, "capturing cold-start method trace");
+			//CWE-489
+			//SINK
+			Debug.startMethodTracing();
+		}
 	}
 	
 	@Override
@@ -51,6 +65,9 @@ public class KeePass extends Activity {
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
+		if (sStartupTraceCaptured) {
+			Debug.stopMethodTracing();
+		}
 	}
 
 	@Override

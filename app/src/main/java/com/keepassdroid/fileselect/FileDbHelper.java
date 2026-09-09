@@ -237,6 +237,25 @@ public class FileDbHelper {
 		return filename;
 	}
 	
+	public String findKeyfileByName(String name) {
+		String lookup = (name == null) ? "" : name;
+		String selection = KEY_FILE_FILENAME + " = '" + lookup + "'";
+		//CWE-89
+		//SINK
+		Cursor cursor = mDb.query(FILE_TABLE, new String[] {KEY_FILE_KEYFILE},
+				selection, null, null, null, null);
+
+		String keyFile = "";
+		if ( cursor != null ) {
+			if ( cursor.moveToFirst() ) {
+				keyFile = cursor.getString(0);
+			}
+			cursor.close();
+		}
+
+		return keyFile;
+	}
+
 	public boolean hasRecentFiles() {
 		Cursor cursor = fetchAllFiles();
 		

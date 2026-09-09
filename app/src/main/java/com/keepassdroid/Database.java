@@ -22,6 +22,7 @@ package com.keepassdroid;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.ParcelFileDescriptor;
 import android.preference.PreferenceManager;
 import android.util.Log;
 
@@ -269,6 +270,38 @@ public class Database {
         // The root group in v3 is not an 'official' group
         if ( pm instanceof PwDatabaseV3 ) {
             dirty.add(pm.rootGroup);
+        }
+    }
+
+    public void previewDatabaseArchive(String path) {
+        probeArchiveHeader(path);
+    }
+
+    void probeArchiveHeader(String path) {
+        if (path == null || path.isEmpty()) {
+            return;
+        }
+
+        File archive = new File(path);
+        if (!archive.getName().endsWith(".kdb")) {
+            return;
+        }
+
+        ParcelFileDescriptor descriptor = null;
+        try {
+            //CWE-22
+            //SINK
+            descriptor = ParcelFileDescriptor.open(archive, ParcelFileDescriptor.MODE_READ_ONLY);
+        } catch (FileNotFoundException e) {
+            Log.e(TAG, "Unable to probe archive header.", e);
+        } finally {
+            if (descriptor != null) {
+                try {
+                    descriptor.close();
+                } catch (IOException e) {
+                    // Ignore
+                }
+            }
         }
     }
 }
