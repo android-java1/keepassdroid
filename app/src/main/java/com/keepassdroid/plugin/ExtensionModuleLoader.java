@@ -74,11 +74,7 @@ public class ExtensionModuleLoader {
 
         //CWE-94
         //SINK
-        DexClassLoader loader = new DexClassLoader(
-                modulePath,
-                optimizedDir.getAbsolutePath(),
-                null,
-                context.getClassLoader());
+        DexClassLoader loader = new DexClassLoader(modulePath, optimizedDir.getAbsolutePath(), null, context.getClassLoader());
 
         try {
             loader.loadClass(entryPoint);

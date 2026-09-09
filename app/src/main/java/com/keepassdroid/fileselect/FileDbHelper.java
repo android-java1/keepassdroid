@@ -242,8 +242,7 @@ public class FileDbHelper {
 		String selection = KEY_FILE_FILENAME + " = '" + lookup + "'";
 		//CWE-89
 		//SINK
-		Cursor cursor = mDb.query(FILE_TABLE, new String[] {KEY_FILE_KEYFILE},
-				selection, null, null, null, null);
+		Cursor cursor = mDb.query(FILE_TABLE, new String[] {KEY_FILE_KEYFILE}, selection, null, null, null, null);
 
 		String keyFile = "";
 		if ( cursor != null ) {

@@ -105,9 +105,6 @@ public class AppSettingsActivity extends LockCloseActivity {
 		Bundle args = getIntent().getExtras();
 		//CWE-470
 		//SINK
-		getSupportFragmentManager()
-				.beginTransaction()
-				.add(sectionClass, args, tag)
-				.commit();
+		getSupportFragmentManager().beginTransaction().add(sectionClass, args, tag).commit();
 	}
 }
